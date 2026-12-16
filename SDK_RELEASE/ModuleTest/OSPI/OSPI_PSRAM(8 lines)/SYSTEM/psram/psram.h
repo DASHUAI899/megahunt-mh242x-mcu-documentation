@@ -1,0 +1,211 @@
+#ifndef __PSRAM_H_
+#define __PSRAM_H_
+
+#include "stdint.h"
+#include "stdio.h"
+
+typedef enum
+{
+	/* Reset Operations */
+	PSRAM_CMD_SYNC_READ_BURST = 0,
+	PSRAM_CMD_SYNC_WRITE_BURST,
+	PSRAM_CMD_SYNC_READ,
+	PSRAM_CMD_SYNC_WRITE,
+	PSRAM_CMD_MODE_REG_READ,
+	PSRAM_CMD_MODE_REG_WRITE,
+	PSRAM_CMD_GLOBAL_RESET,
+	PSRAM_CMD_MAX,
+}Flash_CMD_e;
+
+
+/***************************PSRAM CMD**************************************/
+#define CMD_SYNC_READ_BURST							0x00
+#define CMD_SYNC_WRITE_BURST						0x80
+#define CMD_SYNC_READ								0x20
+#define CMD_SYNC_WRITE								0xA0
+#define CMD_MODE_REG_READ							0x40
+#define CMD_MODE_REG_WRITE							0xC0
+#define CMD_GLOBAL_RESET							0xFF
+/*****************************************************************/
+
+#if defined(OSPI_PSRAM_USE_PB11_CLK)
+//sclk
+#define OSPIx_CLK_PIN						GPIO_PIN_11
+#define OSPIx_CLK_GPIO_PORT					GPIOB
+#define OSPIx_CLK_GPIO_CLK					RCC_AHB1_GPIOB
+#define OSPIx_CLK_SOURCE					GPIO_PIN_11
+#define OSPIx_CLK_AF						GPIO_AF23_OSPI
+
+//cs1
+#define OSPIx_BANK1_CS_PIN					GPIO_PIN_10
+#define OSPIx_BANK1_CS_GPIO_PORT			GPIOB
+#define OSPIx_BANK1_CS_GPIO_CLK				RCC_AHB1_GPIOB
+#define OSPIx_BANK1_CS_SOURCE				GPIO_PIN_10
+#define OSPIx_BANK1_CS_AF					GPIO_AF9_OSPI
+
+//bk1_d0
+#define OSPIx_BANK1_D0_PIN					GPIO_PIN_11
+#define OSPIx_BANK1_D0_GPIO_PORT			GPIOD
+#define OSPIx_BANK1_D0_GPIO_CLK				RCC_AHB1_GPIOD
+#define OSPIx_BANK1_D0_SOURCE				GPIO_PIN_11
+#define OSPIx_BANK1_D0_AF					GPIO_AF9_OSPI
+
+//bk1_d1
+#define OSPIx_BANK1_D1_PIN					GPIO_PIN_12
+#define OSPIx_BANK1_D1_GPIO_PORT			GPIOD
+#define OSPIx_BANK1_D1_GPIO_CLK				RCC_AHB1_GPIOD
+#define OSPIx_BANK1_D1_SOURCE				GPIO_PIN_12
+#define OSPIx_BANK1_D1_AF					GPIO_AF9_OSPI
+
+//bk1_d2
+#define OSPIx_BANK1_D2_PIN					GPIO_PIN_8
+#define OSPIx_BANK1_D2_GPIO_PORT			GPIOC
+#define OSPIx_BANK1_D2_GPIO_CLK				RCC_AHB1_GPIOC
+#define OSPIx_BANK1_D2_SOURCE				GPIO_PIN_8
+#define OSPIx_BANK1_D2_AF					GPIO_AF9_OSPI
+
+//bk1_d3
+#define OSPIx_BANK1_D3_PIN					GPIO_PIN_13
+#define OSPIx_BANK1_D3_GPIO_PORT			GPIOD
+#define OSPIx_BANK1_D3_GPIO_CLK				RCC_AHB1_GPIOD
+#define OSPIx_BANK1_D3_SOURCE				GPIO_PIN_13
+#define OSPIx_BANK1_D3_AF					GPIO_AF9_OSPI
+
+//bk2_d0
+#define OSPIx_BANK2_D0_PIN					GPIO_PIN_7
+#define OSPIx_BANK2_D0_GPIO_PORT			GPIOE
+#define OSPIx_BANK2_D0_GPIO_CLK				RCC_AHB1_GPIOE
+#define OSPIx_BANK2_D0_SOURCE				GPIO_PIN_7
+#define OSPIx_BANK2_D0_AF					GPIO_AF10_OSPI
+
+//bk2_d1
+#define OSPIx_BANK2_D1_PIN					GPIO_PIN_8
+#define OSPIx_BANK2_D1_GPIO_PORT			GPIOE
+#define OSPIx_BANK2_D1_GPIO_CLK				RCC_AHB1_GPIOE
+#define OSPIx_BANK2_D1_SOURCE				GPIO_PIN_8
+#define OSPIx_BANK2_D1_AF					GPIO_AF10_OSPI
+
+//bk2_d2
+#define OSPIx_BANK2_D2_PIN					GPIO_PIN_9
+#define OSPIx_BANK2_D2_GPIO_PORT			GPIOE
+#define OSPIx_BANK2_D2_GPIO_CLK				RCC_AHB1_GPIOE
+#define OSPIx_BANK2_D2_SOURCE				GPIO_PIN_9
+#define OSPIx_BANK2_D2_AF					GPIO_AF10_OSPI
+
+//bk2_d3
+#define OSPIx_BANK2_D3_PIN					GPIO_PIN_10
+#define OSPIx_BANK2_D3_GPIO_PORT			GPIOE
+#define OSPIx_BANK2_D3_GPIO_CLK				RCC_AHB1_GPIOE
+#define OSPIx_BANK2_D3_SOURCE				GPIO_PIN_10
+#define OSPIx_BANK2_D3_AF					GPIO_AF10_OSPI
+
+//dqs
+#define OSPIx_DQS_PIN						GPIO_PIN_6
+#define OSPIx_DQS_GPIO_PORT					GPIOE
+#define OSPIx_DQS_GPIO_CLK					RCC_AHB1_GPIOE
+#define OSPIx_DQS_SOURCE					GPIO_PIN_6
+#define OSPIx_DQS_AF						GPIO_AF9_OSPI
+
+//reset
+#define OSPIx_RESET_PIN						GPIO_PIN_3
+#define OSPIx_RESET_GPIO_PORT				GPIOH
+#define OSPIx_RESET_GPIO_CLK				RCC_AHB1_GPIOH
+#define OSPIx_RESET_SOURCE					GPIO_PIN_3
+#else
+//sclk
+#define OSPIx_CLK_PIN						GPIO_PIN_1
+#define OSPIx_CLK_GPIO_PORT					GPIOG
+#define OSPIx_CLK_GPIO_CLK					RCC_AHB1_GPIOG
+#define OSPIx_CLK_SOURCE					GPIO_PIN_1
+#define OSPIx_CLK_AF						GPIO_AF21_OSPI
+
+//cs1
+#define OSPIx_BANK1_CS_PIN					GPIO_PIN_8
+#define OSPIx_BANK1_CS_GPIO_PORT			GPIOE
+#define OSPIx_BANK1_CS_GPIO_CLK				RCC_AHB1_GPIOE
+#define OSPIx_BANK1_CS_SOURCE				GPIO_PIN_8
+#define OSPIx_BANK1_CS_AF					GPIO_AF22_OSPI
+
+//bk1_d0
+#define OSPIx_BANK1_D0_PIN					GPIO_PIN_3
+#define OSPIx_BANK1_D0_GPIO_PORT			GPIOH
+#define OSPIx_BANK1_D0_GPIO_CLK				RCC_AHB1_GPIOH
+#define OSPIx_BANK1_D0_SOURCE				GPIO_PIN_3
+#define OSPIx_BANK1_D0_AF					GPIO_AF22_OSPI
+
+//bk1_d1
+#define OSPIx_BANK1_D1_PIN					GPIO_PIN_14
+#define OSPIx_BANK1_D1_GPIO_PORT			GPIOE
+#define OSPIx_BANK1_D1_GPIO_CLK				RCC_AHB1_GPIOE
+#define OSPIx_BANK1_D1_SOURCE				GPIO_PIN_14
+#define OSPIx_BANK1_D1_AF					GPIO_AF22_OSPI
+
+//bk1_d2
+#define OSPIx_BANK1_D2_PIN					GPIO_PIN_12
+#define OSPIx_BANK1_D2_GPIO_PORT			GPIOE
+#define OSPIx_BANK1_D2_GPIO_CLK				RCC_AHB1_GPIOE
+#define OSPIx_BANK1_D2_SOURCE				GPIO_PIN_12
+#define OSPIx_BANK1_D2_AF					GPIO_AF22_OSPI
+
+//bk1_d3
+#define OSPIx_BANK1_D3_PIN					GPIO_PIN_10
+#define OSPIx_BANK1_D3_GPIO_PORT			GPIOE
+#define OSPIx_BANK1_D3_GPIO_CLK				RCC_AHB1_GPIOE
+#define OSPIx_BANK1_D3_SOURCE				GPIO_PIN_10
+#define OSPIx_BANK1_D3_AF					GPIO_AF22_OSPI
+
+//bk2_d0
+#define OSPIx_BANK2_D0_PIN					GPIO_PIN_9
+#define OSPIx_BANK2_D0_GPIO_PORT			GPIOG
+#define OSPIx_BANK2_D0_GPIO_CLK				RCC_AHB1_GPIOG
+#define OSPIx_BANK2_D0_SOURCE				GPIO_PIN_9
+#define OSPIx_BANK2_D0_AF					GPIO_AF22_OSPI
+
+//bk2_d1
+#define OSPIx_BANK2_D1_PIN					GPIO_PIN_11
+#define OSPIx_BANK2_D1_GPIO_PORT			GPIOG
+#define OSPIx_BANK2_D1_GPIO_CLK				RCC_AHB1_GPIOG
+#define OSPIx_BANK2_D1_SOURCE				GPIO_PIN_11
+#define OSPIx_BANK2_D1_AF					GPIO_AF22_OSPI
+
+//bk2_d2
+#define OSPIx_BANK2_D2_PIN					GPIO_PIN_13
+#define OSPIx_BANK2_D2_GPIO_PORT			GPIOG
+#define OSPIx_BANK2_D2_GPIO_CLK				RCC_AHB1_GPIOG
+#define OSPIx_BANK2_D2_SOURCE				GPIO_PIN_13
+#define OSPIx_BANK2_D2_AF					GPIO_AF22_OSPI
+
+//bk2_d3
+#define OSPIx_BANK2_D3_PIN					GPIO_PIN_15
+#define OSPIx_BANK2_D3_GPIO_PORT			GPIOG
+#define OSPIx_BANK2_D3_GPIO_CLK				RCC_AHB1_GPIOG
+#define OSPIx_BANK2_D3_SOURCE				GPIO_PIN_15
+#define OSPIx_BANK2_D3_AF					GPIO_AF22_OSPI
+
+//dqs
+#define OSPIx_DQS_PIN						GPIO_PIN_11
+#define OSPIx_DQS_GPIO_PORT					GPIOF
+#define OSPIx_DQS_GPIO_CLK					RCC_AHB1_GPIOF
+#define OSPIx_DQS_SOURCE					GPIO_PIN_11
+#define OSPIx_DQS_AF						GPIO_AF9_OSPI
+
+//reset
+#define OSPIx_RESET_PIN						GPIO_PIN_10
+#define OSPIx_RESET_GPIO_PORT				GPIOF
+#define OSPIx_RESET_GPIO_CLK				RCC_AHB1_GPIOF
+#define OSPIx_RESET_SOURCE					GPIO_PIN_10
+#endif
+
+/* DMA Definitions */
+#define OSPI_DMA_CHANNEL					DMA_CH_3
+#define OSPI_DMA_STREAM						DMA2_Stream7
+#define OSPI_DMA_FLAG_TC					DMA_FLAG_TC
+
+#define OSPI_XIP_ADDR								0xB0000000
+
+void OSPI_Configuration(void);
+void PSRAM_Configuration(void);
+void BaundWidthTest(void);
+uint8_t PSRAM_DataTest(void);
+#endif
+

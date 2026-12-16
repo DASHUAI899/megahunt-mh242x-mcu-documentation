@@ -1,0 +1,22 @@
+{
+    "configurations": [
+        {
+            "name": "MH242x_GCC",
+            "includePath": [
+                "${workspaceFolder}/../inc",
+                "${workspaceFolder}/../../BSP",
+                "${workspaceFolder}/../../Libraries/CMSIS/Include",
+                "${workspaceFolder}/../../Libraries/Device/MH242x/Include",
+                "${workspaceFolder}/../../Libraries/MH242xLib/inc"
+            ],
+            "defines": [
+                "MH242X_USE_STDPERIPH",
+                "ARM_MATH_CM4"
+            ],
+            "compilerPath": "arm-none-eabi-gcc",
+            "cStandard": "gnu11",
+            "intelliSenseMode": "gcc-arm"
+        }
+    ],
+    "version": 4
+}

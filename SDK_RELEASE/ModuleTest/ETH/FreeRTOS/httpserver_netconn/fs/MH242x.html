@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MH242x 以太网 Web 服务器演示</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font:15px/1.75 "Microsoft YaHei","PingFang SC","Hiragino Sans GB",Arial,sans-serif;background:#f2f5fa;color:#1e2a38}
+.top{background:linear-gradient(135deg,#06275e 0%,#006eff 100%);padding:18px 0}
+.top .in{max-width:900px;margin:0 auto;padding:0 22px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.top img{height:36px;display:block}
+.top h1{color:#fff;font-size:19px;font-weight:600;letter-spacing:.5px;line-height:1.35}
+.top p{color:#b9d4ff;font-size:12.5px}
+.main{max-width:900px;margin:0 auto;padding:20px 22px 0}
+.nav{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.nav a{background:#fff;border:1px solid #dbe4f2;color:#006eff;text-decoration:none;font-size:14px;padding:7px 22px;border-radius:20px}
+.nav a:hover{border-color:#006eff}
+.nav a.on{background:#006eff;border-color:#006eff;color:#fff}
+.card{background:#fff;border-radius:12px;padding:22px 26px;margin-bottom:16px;box-shadow:0 2px 10px rgba(10,40,90,.07)}
+.card h2{font-size:16px;color:#06275e;font-weight:600;padding-bottom:10px;margin-bottom:16px;border-bottom:2px solid #eef3fb}
+.card p{color:#42536a;font-size:14px;margin-bottom:10px}
+.card p:last-child{margin-bottom:0}
+.hero{display:flex;gap:26px;align-items:center;flex-wrap:wrap}
+.hero .txt{flex:1 1 330px}
+.hero img{width:290px;max-width:100%;border-radius:8px;display:block}
+.spec{list-style:none}
+.spec li{padding:7px 0;border-bottom:1px dashed #e9eff8;font-size:14px;color:#42536a}
+.spec li:last-child{border-bottom:0}
+.spec b{display:inline-block;width:84px;color:#5d6e82}
+.foot{max-width:900px;margin:0 auto;padding:6px 22px 38px;color:#8a99ab;font-size:12.5px;text-align:center}
+</style>
+</head>
+<body>
+<div class="top"><div class="in">
+<img src="MH242x_files/banner.png" alt="MEGAHUNT">
+<div>
+<h1>MH242x 以太网 Web 服务器演示</h1>
+<p>基于 lwIP TCP/IP 协议栈 · FreeRTOS / netconn API</p>
+</div>
+</div></div>
+<div class="main">
+<div class="nav">
+<a class="on" href="/MH242x.html">首页</a>
+<a href="/MH242xTASKS.html">任务列表</a>
+</div>
+
+<div class="card">
+<h2>MH242x 系列</h2>
+<div class="hero">
+<div class="txt">
+<ul class="spec">
+<li><b>内核</b>32 位 ARM Cortex-M4F，带 FPU / DSP 指令 / MPU</li>
+<li><b>主频</b>最高 240MHz</li>
+<li><b>存储</b>1024KB Flash，256KB SRAM + 4KB 备份 SRAM</li>
+<li><b>封装</b>LQFP100，85 个 GPIO</li>
+<li><b>以太网</b>1 路 10/100M MAC，支持 MII / RMII</li>
+<li><b>串行接口</b>3×I2C、4×USART、4×UART</li>
+<li><b>总线接口</b>3×SPI（含 2×I2S）、2×CAN FD</li>
+<li><b>USB</b>1×OTG FS（内置 PHY）、1×OTG HS（ULPI）</li>
+<li><b>显示</b>24 位 TFT-LCD 并行接口，硬件图形加速 DMA2D</li>
+<li><b>存储扩展</b>FSMC（16 位 SDRAM）、QSPI、OSPI、SDIO</li>
+<li><b>模拟</b>3×12 位 ADC（16 通道）、2×12 位 DAC、4×OPA、4×COMP</li>
+<li><b>定时器</b>3 个高级 + 10 个通用 + 2 个基本</li>
+<li><b>安全</b>硬件加密单元（DES / AES / SHA / SM3）、TRNG、PCROP</li>
+<li><b>工作条件</b>1.8～3.6V，-40～+105℃</li>
+</ul>
+</div>
+<img src="MH242x_files/mh242x.jpg" alt="MH242x">
+</div>
+</div>
+
+<div class="card">
+<h2>关于本演示</h2>
+<p>本页由运行在 MH2429VGT7 上的 lwIP TCP/IP 协议栈提供。示例程序包包含裸机（Standalone）与 FreeRTOS 两套版本：裸机版提供 Web 服务器、TFTP 服务器、TCP / UDP 回显客户端与服务器；FreeRTOS 版提供基于 netconn API 与 socket API 的 Web 服务器，以及 TCP / UDP 回显服务器。</p>
+<p>当前演示为 FreeRTOS + netconn API 版本。</p>
+</div>
+
+<div class="card">
+<h2>关于 lwIP</h2>
+<p>lwIP（lightweight IP）是一个开源的轻量级 TCP/IP 协议栈，最初由瑞典计算机科学研究所的 Adam Dunkels 开发，现由全球开发者社区共同维护。</p>
+<p>主要特性：IP 协议（支持多网口转发）、ICMP、UDP（含 UDP-lite 扩展）、TCP（带拥塞控制、RTT 估算与快速重传）、面向高性能场景的 raw API、可选的 Berkeley 风格 socket API、DHCP、ARP、PPP 等。</p>
+<p>详情参见项目主页：<a href="http://savannah.nongnu.org/projects/lwip/">http://savannah.nongnu.org/projects/lwip/</a></p>
+</div>
+</div>
+<div class="foot">©2026 兆讯恒达 · MH242x 以太网演示</div>
+</body>
+</html>

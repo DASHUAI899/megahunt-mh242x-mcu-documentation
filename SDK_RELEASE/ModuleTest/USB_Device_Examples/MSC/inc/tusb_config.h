@@ -1,0 +1,24 @@
+#ifndef TUSB_CONFIG_H
+#define TUSB_CONFIG_H
+
+#define CFG_TUSB_MCU OPT_MCU_MH242X
+#define CFG_TUSB_OS OPT_OS_NONE
+#define CFG_TUSB_DEBUG 0
+#define CFG_TUD_ENABLED 1
+
+#ifdef USE_USB_OTG_HS
+#define USB_RHPORT 1
+#else
+#define USB_RHPORT 0
+#endif
+
+#ifndef USB_HIGH_SPEED
+#define USB_HIGH_SPEED 0
+#endif
+
+#define CFG_TUD_MAX_SPEED (USB_HIGH_SPEED ? OPT_MODE_HIGH_SPEED : OPT_MODE_FULL_SPEED)
+
+#define CFG_TUD_MSC 1
+#define CFG_TUD_MSC_EP_BUFSIZE 512
+
+#endif

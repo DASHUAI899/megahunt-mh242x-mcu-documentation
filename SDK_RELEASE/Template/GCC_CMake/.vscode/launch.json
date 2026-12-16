@@ -1,0 +1,28 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Cortex Debug (J-Link)",
+            "cwd": "${workspaceFolder}",
+            "executable": "${workspaceFolder}/build/MH242x_Template.elf",
+            "request": "launch",
+            "type": "cortex-debug",
+            "runToEntryPoint": "main",
+            "servertype": "jlink",
+            "device": "Cortex-M4",
+            "interface": "swd",
+            "preLaunchTask": "Make: Build"
+        },
+        {
+            "name": "Cortex Debug (pyOCD / CMSIS-DAP)",
+            "cwd": "${workspaceFolder}",
+            "executable": "${workspaceFolder}/build/MH242x_Template.elf",
+            "request": "launch",
+            "type": "cortex-debug",
+            "runToEntryPoint": "main",
+            "servertype": "pyocd",
+            "targetId": "mh2429vgt7",
+            "preLaunchTask": "Make: Build"
+        }
+    ]
+}

@@ -1,0 +1,38 @@
+#include <string.h>
+#include "mh_sm3.h"
+#include "self_test.h"
+
+static void sm3_update_test(void)
+{
+    static const uint8_t expected[32] = {
+        0x5f, 0xd9, 0x47, 0xef, 0xfb, 0xe8, 0x2a, 0x59, 0x25, 0xfa, 0xae, 0xe9, 0x12, 0x3d, 0x43, 0xce,
+        0xa2, 0x00, 0xcc, 0x25, 0x7b, 0x28, 0xed, 0x79, 0x75, 0x05, 0x69, 0x4b, 0x4b, 0xb0, 0x20, 0xf6
+    };
+    MHSM3_Context context;
+    uint8_t message[128];
+    uint8_t digest[32];
+
+    memset(message, 'a', sizeof(message));
+    check_status(MHSM3_Starts(&context), 0, "MHSM3_Starts");
+    check_status(MHSM3_Update(&context, message, 64), MH_RET_SM3_SUCCESS, "MHSM3_Update");
+    check_status(MHSM3_Update(&context, message + 64, 64), MH_RET_SM3_SUCCESS, "MHSM3_Update");
+    check_status(MHSM3_Finish(&context, digest), MH_RET_SM3_SUCCESS, "MHSM3_Finish");
+    r_printf(memcmp(digest, expected, sizeof(expected)) == 0, "SM3 streaming test\n");
+}
+
+void SM3_Test(void)
+{
+    uint8_t message[16] = {
+        0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08,
+        0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x0e, 0x0f, 0x10
+    };
+    static const uint8_t expected[32] = {
+        0x25, 0xc9, 0xd6, 0x6e, 0xd5, 0x47, 0x71, 0x4e, 0x98, 0x1b, 0xc8, 0x25, 0xb9, 0x69, 0xcc, 0x71,
+        0xac, 0xd3, 0x38, 0xf9, 0x0a, 0x4e, 0x0f, 0x75, 0xe7, 0x89, 0xef, 0x71, 0xc0, 0x92, 0x16, 0x66
+    };
+    uint8_t digest[32];
+
+    sm3_update_test();
+    check_status(MHSM3_Cal(digest, message, sizeof(message)), MH_RET_SM3_SUCCESS, "MHSM3_Cal");
+    r_printf(memcmp(digest, expected, sizeof(expected)) == 0, "SM3 test\n");
+}

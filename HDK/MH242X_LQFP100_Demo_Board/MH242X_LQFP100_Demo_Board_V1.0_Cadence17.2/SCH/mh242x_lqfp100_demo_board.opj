@@ -1,0 +1,191 @@
+(ExpressProject ""
+  (ProjectVersion "19981106")
+  (ProjectType "PCB")
+  (Folder "Design Resources"
+    (Folder "Library")
+    (File ".\mh242x_lqfp100_demo_board.dsn"
+      (Type "Schematic Design"))
+    (BuildFileAddedOrDeleted "x")
+    (CompileFileAddedOrDeleted "x")
+    (NoModify)
+    (Netlist_TAB "0")
+    ("Create Allegro Netlist" "TRUE")
+    ("Allegro Netlist Directory"
+       "E:\MH_project\C0032-F4\MH242X_Demo_Board\MH242X_LQFP100_Demo_Board\SCH\allegro")
+    ("View Allegro Netlist Files" "FALSE")
+    ("Allegro Netlist Create DCF File" "FALSE")
+    ("Update Allegro Board" "FALSE")
+    ("Allegro Netlist Output Board File"
+       "allegro\MH242X_LQFP100_DEMO_BOARD.brd")
+    ("Allegro Netlist Remove Etch" "FALSE")
+    ("Allegro Netlist Place Changed Component" "ALWAYS_REPLACE")
+    ("Allegro Netlist Open Board in Allegro" "ALLEGRO")
+    ("Allegro Setup Backup Versions" "3")
+    ("Allegro Setup Ignore Constraints" "FALSE")
+    ("Allegro Setup Part Type Length" "31")
+    ("Allegro Netlist Combine Property String" "PCB Footprint")
+    ("Allegro Netlist Ignore Fixed Property" "FALSE")
+    ("Allegro Netlist User Defined Property" "FALSE")
+    (ANNOTATE_Scope "0")
+    (ANNOTATE_Mode "1")
+    (ANNOTATE_Action "0")
+    (Annotate_Page_Order "0")
+    (ANNOTATE_Reset_References_to_1 "FALSE")
+    (ANNOTATE_No_Page_Number_Change "FALSE")
+    (ANNOTATE_Property_Combine "{Value}{Source Package}{POWER_GROUP}")
+    (ANNOTATE_IncludeNonPrimitive "FALSE")
+    (ANNOTATE_PreserveDesignator "FALSE")
+    (ANNOTATE_PreserveUserEdits "FALSE")
+    (ANNOTATE_Refdes_Control_Required "FALSE")
+    (Update_Instace_for_External_Design "FALSE")
+    (Annotate_type "Default")
+    (width_pages "100")
+    (width_start "80")
+    (width_End "80")
+    (IREFReportFile
+       "E:\MH_PROJECT\C0032-F4\MH242X_DEMO_BOARD\MH242X_LQFP100_DEMO_BOARD\SCH\MH242X_LQFP100_DEMO_BOARD.csv")
+    (IREFViewOutput "0")
+    (BOM_Scope "0")
+    (BOM_Mode "0")
+    (BOM_Report_File
+       "E:\MH_PROJECT\C0032-F4\MH242X_DEMO_BOARD\MH242X_LQFP100_DEMO_BOARD\SCH\MH242X_LQFP100_DEMO_BOARD.BOM")
+    (BOM_Merge_Include "FALSE")
+    (BOM_Property_Combine_7.0
+       "{Item}\t{Quantity}\t{Reference}\t{Value}\t{PCB Footprint}")
+    (BOM_Header "Item\tQuantity\tReference\tPart\tPCB Footprint")
+    (BOM_Include_File
+       "E:\MH_PROJECT\C0032-F4\MH242X_DEMO_BOARD\MH242X_LQFP100_DEMO_BOARD\SCH\MH242X_LQFP100_DEMO_BOARD.INC")
+    (BOM_Include_File_Combine_7.0 "{Item}\t{Quantity}\t{Reference}\t{Value}")
+    (BOM_One_Part_Per_Line "FALSE")
+    (Open_BOM_in_Excel "TRUE")
+    (BOM_View_Output "FALSE"))
+  (Folder "Outputs"
+    (File ".\allegro\pstxnet.dat"
+      (Type "Report")
+      (DisplayName "pstxnet.dat"))
+    (File ".\allegro\pstxprt.dat"
+      (Type "Report")
+      (DisplayName "pstxprt.dat"))
+    (File ".\allegro\pstchip.dat"
+      (Type "Report")
+      (DisplayName "pstchip.dat"))
+    (File ".\mh242x_lqfp100_demo_board.csv"
+      (Type "Report"))
+    (File ".\mh242x_lqfp100_demo_board.bom"
+      (Type "Report")))
+  (Folder "Referenced Projects")
+  (PartMRUSelector
+    (10_0QHHTZB6_3
+      (FullPartName "10_0QHHTZB6_3.Normal")
+      (LibraryName
+         "E:\MH_PROJECT\ALLEGROLIB\CADENCE_PRIVATE_LIB\01_SCH_LIB\PASSIVE.OLB")
+      (DeviceIndex "0"))
+    (hdr2_4_2p54_dip
+      (FullPartName "hdr2_4_2p54_dip.Normal")
+      (LibraryName
+         "E:\MH_PROJECT\ALLEGROLIB\CADENCE_PRIVATE_LIB\01_SCH_LIB\PASSIVE.OLB")
+      (DeviceIndex "0"))
+    (hdr1_2_2p54_dip
+      (FullPartName "hdr1_2_2p54_dip.Normal")
+      (LibraryName
+         "E:\MH_PROJECT\ALLEGROLIB\CADENCE_PRIVATE_LIB\01_SCH_LIB\PASSIVE.OLB")
+      (DeviceIndex "0"))
+    (hdr2_12_2p54_dip
+      (FullPartName "hdr2_12_2p54_dip.Normal")
+      (LibraryName
+         "E:\MH_PROJECT\ALLEGROLIB\CADENCE_PRIVATE_LIB\01_SCH_LIB\PASSIVE.OLB")
+      (DeviceIndex "0"))
+    (hdr1_6_2p54_dip
+      (FullPartName "hdr1_6_2p54_dip.Normal")
+      (LibraryName
+         "E:\MH_PROJECT\ALLEGROLIB\CADENCE_PRIVATE_LIB\01_SCH_LIB\PASSIVE.OLB")
+      (DeviceIndex "0"))
+    (hdr2_13_2p54_dip
+      (FullPartName "hdr2_13_2p54_dip.Normal")
+      (LibraryName
+         "E:\MH_PROJECT\ALLEGROLIB\CADENCE_PRIVATE_LIB\01_SCH_LIB\PASSIVE.OLB")
+      (DeviceIndex "0"))
+    (hdr1_9_2p54_dip
+      (FullPartName "hdr1_9_2p54_dip.Normal")
+      (LibraryName
+         "E:\MH_PROJECT\ALLEGROLIB\CADENCE_PRIVATE_LIB\01_SCH_LIB\PASSIVE.OLB")
+      (DeviceIndex "0"))
+    (USB-226-BRY
+      (FullPartName "USB-226-BRY.Normal")
+      (LibraryName
+         "E:\MH_PROJECT\ALLEGROLIB\CADENCE_PRIVATE_LIB\01_SCH_LIB\PASSIVE.OLB")
+      (DeviceIndex "0"))
+    (hdr2×12_2p54_dip
+      (FullPartName "hdr2×12_2p54_dip.Normal")
+      (LibraryName
+         "E:\MH_PROJECT\ALLEGROLIB\CADENCE_PRIVATE_LIB\01_SCH_LIB\PASSIVE.OLB")
+      (DeviceIndex "0"))
+    (hdr2×4_2p54_dip
+      (FullPartName "hdr2×4_2p54_dip.Normal")
+      (LibraryName
+         "E:\MH_PROJECT\ALLEGROLIB\CADENCE_PRIVATE_LIB\01_SCH_LIB\PASSIVE.OLB")
+      (DeviceIndex "0"))
+    (hdr1×9_2p54_dip
+      (FullPartName "hdr1×9_2p54_dip.Normal")
+      (LibraryName
+         "E:\MH_PROJECT\ALLEGROLIB\CADENCE_PRIVATE_LIB\01_SCH_LIB\PASSIVE.OLB")
+      (DeviceIndex "0"))
+    (hdr1×7_2p54_dip
+      (FullPartName "hdr1×7_2p54_dip.Normal")
+      (LibraryName
+         "E:\MH_PROJECT\ALLEGROLIB\CADENCE_PRIVATE_LIB\01_SCH_LIB\PASSIVE.OLB")
+      (DeviceIndex "0"))
+    (hdr1×6_2p54_dip
+      (FullPartName "hdr1×6_2p54_dip.Normal")
+      (LibraryName
+         "E:\MH_PROJECT\ALLEGROLIB\CADENCE_PRIVATE_LIB\01_SCH_LIB\PASSIVE.OLB")
+      (DeviceIndex "0"))
+    (hdr1×2_2p54_dip
+      (FullPartName "hdr1×2_2p54_dip.Normal")
+      (LibraryName
+         "E:\MH_PROJECT\ALLEGROLIB\CADENCE_PRIVATE_LIB\01_SCH_LIB\PASSIVE.OLB")
+      (DeviceIndex "0"))
+    (hdr2×13_2p54_dip
+      (FullPartName "hdr2×13_2p54_dip.Normal")
+      (LibraryName
+         "E:\MH_PROJECT\ALLEGROLIB\CADENCE_PRIVATE_LIB\01_SCH_LIB\PASSIVE.OLB")
+      (DeviceIndex "0"))
+    (hdr2x6_2p54_dip
+      (FullPartName "hdr2x6_2p54_dip.Normal")
+      (LibraryName
+         "E:\MH_PROJECT\ALLEGROLIB\CADENCE_PRIVATE_LIB\01_SCH_LIB\PASSIVE.OLB")
+      (DeviceIndex "0"))
+    (hdr2x14_2p54_dip
+      (FullPartName "hdr2x14_2p54_dip.Normal")
+      (LibraryName
+         "E:\MH_PROJECT\ALLEGROLIB\CADENCE_PRIVATE_LIB\01_SCH_LIB\PASSIVE.OLB")
+      (DeviceIndex "0"))
+    (OFFPAGELEFT-L
+      (LibraryName "D:\CADENCE17\TOOLS\CAPTURE\LIBRARY\CAPSYM.OLB")
+      (DeviceIndex "0"))
+    (MH242X_LQFP100
+      (FullPartName "MH242X_LQFP100B.Normal")
+      (LibraryName
+         "E:\MH_PROJECT\ALLEGROLIB\CADENCE_PRIVATE_LIB\01_SCH_LIB\MH242X.OLB")
+      (DeviceIndex "1")))
+  (GlobalState
+    (FileView
+      (Path "Design Resources")
+      (Path "Design Resources"
+         "C:\Users\75921\Desktop\版本中转\MH24XX\MH242X_LQFP100_Demo_Board\MH242X_LQFP100_Demo_Board_V1.0_Cadence17.2\SCH\mh242x_lqfp100_demo_board.dsn")
+      (Path "Design Resources"
+         "C:\Users\75921\Desktop\版本中转\MH24XX\MH242X_LQFP100_Demo_Board\MH242X_LQFP100_Demo_Board_V1.0_Cadence17.2\SCH\mh242x_lqfp100_demo_board.dsn"
+         "SCHEMATIC1")
+      (Path "Outputs")
+      (Select "Design Resources"
+         "C:\Users\75921\Desktop\版本中转\MH24XX\MH242X_LQFP100_Demo_Board\MH242X_LQFP100_Demo_Board_V1.0_Cadence17.2\SCH\mh242x_lqfp100_demo_board.dsn"))
+    (HierarchyView)
+    (Doc
+      (Type "COrCapturePMDoc")
+      (Frame
+        (Placement "44 2 3 -1 -1 -8 -31 0 200 0 442"))
+      (Tab 0)))
+  (ISPCBBASICLICENSE "false")
+  (LastUsedLibraryBrowseDirectory
+     "E:\MH_project\AllegroLib\Cadence_Private_Lib\01_SCH_LIB")
+  (MPSSessionName "75921"))

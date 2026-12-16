@@ -1,0 +1,4 @@
+TinyUSB 0.21.0 — Megahunt bare-metal port
+https://github.com/hathach/tinyusb/releases/tag/0.21.0
+Archive: https://codeload.github.com/hathach/tinyusb/zip/refs/tags/0.21.0
+Archive SHA256: 3c7b07f63f1ffabdbb4a316e568df39ca9412bb420d3d3bfce9e8966f6db1e8e
