@@ -86,7 +86,7 @@
     </section>
     <section class="tab-content active" id="tab-chip"><div class="view-heading"><h2>芯片视图</h2><span id="stats"></span></div><div id="chip-legend" class="chip-legend"></div><div class="chip-view"><div class="zoom-controls"><button id="zoom-out" aria-label="缩小">−</button><span id="zoom-level">40%</span><button id="zoom-in" aria-label="放大">+</button><button id="zoom-reset">1:1</button><button id="zoom-center">居中</button><span class="zoom-help">滚轮缩放，按住左键拖动</span></div><div class="chip-canvas-wrapper"><div id="chip-container"><canvas id="chipCanvas" width="2000" height="2000"></canvas></div></div></div></section>
     <div hidden aria-hidden="true"><input id="search"><div id="search-results"><div id="sr-title"></div><div id="sr-list"></div></div><div id="sr-empty"></div><div id="left-panel"><div id="pin-list-content"></div></div></div>
-    <section class="tab-content" id="tab-gpio-init"><div class="view-heading"><div><h2>初始化代码</h2><p>仅包含已应用的配置；待应用的引脚调整不会进入导出代码。</p></div><button id="btn-copy-code">复制代码</button><span id="copy-status" style="display:none">已复制</span></div><div id="gpio-init-code"></div></section>
+    <section class="tab-content" id="tab-gpio-init"><div class="view-heading"><div><h2>初始化代码</h2><p>按 SDK_RELEASE 接口生成已应用的 GPIO 和引脚复用配置。</p></div><button id="btn-copy-code">复制代码</button><span id="copy-status" style="display:none">已复制</span></div><div id="gpio-init-code"></div></section>
     <section class="tab-content" id="tab-special"><div class="view-heading"><h2>8080 整组详情</h2><button id="back-to-overview">返回全局配置</button></div><div class="special-panel"><p id="special-active"></p><div class="special-controls"><select id="special-mode-choice"><option value="0">不启用</option><option value="1">Special 1 · PB14</option><option value="2">Special 2 · PB13</option></select><button id="special-apply">应用整组</button><button id="special-disable">关闭整组</button></div><p id="special-status"></p><table><thead><tr><th>信号</th><th>GPIO</th><th>管脚号</th><th>状态</th></tr></thead><tbody id="special-pins"></tbody></table><p>PC1 不占用，Special 启用时不能设为 AF。RESET / BL 按实际电路另行配置。</p></div></section>
     <aside class="pin-detail" id="pin-detail" style="display:none"><div class="view-heading"><h3 id="detail-title"></h3><button id="close-pin-detail" aria-label="关闭引脚详情">关闭</button></div><div id="detail-info"></div><div id="af-options"></div></aside>
     <details id="conflict-panel" class="legacy-conflicts"><summary>已应用配置检查</summary><div id="periph-check"></div><div id="conflict-list"></div></details>
@@ -117,15 +117,17 @@ function generateGPIOInitCode() {
   if (!pins.length) return "// No GPIO pins assigned.\n// Select pins first.";
   var ports = Array.from(new Set(pins.map(function(p) { return p.port; }))).sort();
   var out = ['#include "mh242x_gpio.h"', '#include "mh242x_rcc.h"', '',
-    '// GPIO setup only. Configure peripheral clocks, timing and operating modes separately.',
-    '// I2C requires external pull-ups. AF output speed defaults to 100 MHz; review for your board.',
-    'void GPIO_Init_All(void)', '{', '  GPIO_InitTypeDef gpio = {0};',
-    '  RCC_AHB1PeriphClockCmd(' + ports.map(function(port) { return 'RCC_AHB1Periph_GPIO' + port.substring(1); }).join(' | ') + ', ENABLE);'];
+    '// GPIO setup for MH242x SDK_RELEASE. Configure peripheral clocks and operating modes separately.',
+    '// I2C requires external pull-ups sized for the bus.',
+    'void GPIO_Init_All(void)', '{', '  gpio_cfg_t gpio_cfg;', '',
+    '  rcc_ahb1_clock_enable(' + ports.map(function(port) { return 'RCC_AHB1_GPIO' + port.substring(1); }).join(' | ') + ');',
+    '  gpio_cfg_default(&gpio_cfg);'];
   out.push.apply(out, specialInitLines());
   pins.sort(function(a,b) { return getPeriphGroup(pinSelections[a.name] || '').localeCompare(getPeriphGroup(pinSelections[b.name] || '')) || a.name.localeCompare(b.name, undefined, {numeric:true}); });
   pins.forEach(function(p) {
     if (specialMode && pinSpecials[p.name]) return;
     var name = p.name, f = pinSelections[name], gpio = 'GPIO' + p.port.substring(1);
+    var mask = 'GPIO_PIN_' + p.port_pin;
     out.push('', '  // ' + name + ': ' + (f || pinAdcs[name] || pinDacs[name] || pinWakeups[name] || pinSpecials[name]).replace(/[\r\n]/g, ' '));
     if (f) {
       var af = pinAFs[name];
@@ -133,18 +135,21 @@ function generateGPIOInitCode() {
         out.push('#error "Select an explicit AF for ' + name + ' before using this code."');
         return;
       }
-      out.push('  GPIO_PinAFConfig(' + gpio + ', GPIO_PinSource' + p.port_pin + ', (uint8_t)' + Number(af.substring(2)) + '); // ' + af,
-        '  gpio.GPIO_Mode = GPIO_Mode_AF;',
-        '  gpio.GPIO_OType = ' + (/^I2C\d+_/.test(f) ? 'GPIO_OType_OD' : 'GPIO_OType_PP') + ';');
+      var i2c = /^I2C\d+_/.test(f);
+      var pullUp = i2c || /^U(?:S)?ART\d+_/.test(f);
+      out.push('  gpio_af_set(' + gpio + ', ' + mask + ', GPIO_AF_' + af.substring(2) + ');',
+        '  gpio_cfg.mode = GPIO_MODE_AF;',
+        '  gpio_cfg.otype = ' + (i2c ? 'GPIO_OTYPE_OD' : 'GPIO_OTYPE_PP') + ';',
+        '  gpio_cfg.speed = GPIO_SPEED_FAST;',
+        '  gpio_cfg.pull = ' + (pullUp ? 'GPIO_PULL_UP' : 'GPIO_PULL_NONE') + ';');
     } else if (pinAdcs[name] || pinDacs[name]) {
-      out.push('  gpio.GPIO_Mode = GPIO_Mode_AN;', '  gpio.GPIO_OType = GPIO_OType_PP;',
+      out.push('  gpio_cfg.mode = GPIO_MODE_ANALOG;', '  gpio_cfg.pull = GPIO_PULL_NONE;',
         '  // Configure the ADC/DAC peripheral and channel separately.');
     } else {
-      out.push('#error "' + name + ': WakeUp/Special needs dedicated peripheral setup; consult the MH242x SDK."');
+      out.push('#error "' + name + ': WakeUp/Special needs dedicated peripheral setup; consult MH242x SDK_RELEASE."');
       return;
     }
-    out.push('  gpio.GPIO_PuPd = GPIO_PuPd_NOPULL;', '  gpio.GPIO_Speed = GPIO_Speed_100MHz;',
-      '  gpio.GPIO_Pin = GPIO_Pin_' + p.port_pin + ';', '  GPIO_Init(' + gpio + ', &gpio);');
+    out.push('  gpio_cfg.pins = ' + mask + ';', '  gpio_init(' + gpio + ', &gpio_cfg);');
   });
   out.push('}');
   return out.join('\n');
@@ -1353,13 +1358,13 @@ function specialInitLines() {
     '  *(__IO uint32_t *)0x40016C00U = 0xCDED3526U;',
     '  *(__IO uint32_t *)(0x40016C00U + 0xCCU) &= ~0xC0000000U;',
     '  *(__IO uint32_t *)(0x40016C00U + 0xCCU) |= ' + (specialMode === 1 ? '0x40000000U;' : '0x80000000U;'),
-    '  gpio.GPIO_Mode = GPIO_Mode_AF;', '  gpio.GPIO_OType = GPIO_OType_PP;',
-    '  gpio.GPIO_Speed = GPIO_Speed_50MHz;', '  gpio.GPIO_PuPd = GPIO_PuPd_NOPULL;',
+    '  gpio_cfg.mode = GPIO_MODE_AF;', '  gpio_cfg.otype = GPIO_OTYPE_PP;',
+    '  gpio_cfg.speed = GPIO_SPEED_FAST;', '  gpio_cfg.pull = GPIO_PULL_NONE;',
     '  // D7..D4: PA2, PA3, PA5, PA7.',
-    '  gpio.GPIO_Pin = GPIO_Pin_2 | GPIO_Pin_3 | GPIO_Pin_5 | GPIO_Pin_7;', '  GPIO_Init(GPIOA, &gpio);',
+    '  gpio_cfg.pins = GPIO_PIN_2 | GPIO_PIN_3 | GPIO_PIN_5 | GPIO_PIN_7;', '  gpio_init(GPIOA, &gpio_cfg);',
     '  // D3..D0: PB0, PB1, PB11, PB15; A0: PB12; NWE: ' + (specialMode === 1 ? 'PB14.' : 'PB13.'),
-    '  gpio.GPIO_Pin = GPIO_Pin_0 | GPIO_Pin_1 | GPIO_Pin_11 | GPIO_Pin_12 | GPIO_Pin_15 | GPIO_Pin_' + (specialMode === 1 ? 14 : 13) + ';', '  GPIO_Init(GPIOB, &gpio);',
-    '  // NE4: PC4; NOE: PC5.', '  gpio.GPIO_Pin = GPIO_Pin_4 | GPIO_Pin_5;', '  GPIO_Init(GPIOC, &gpio);',
+    '  gpio_cfg.pins = GPIO_PIN_0 | GPIO_PIN_1 | GPIO_PIN_11 | GPIO_PIN_12 | GPIO_PIN_15 | GPIO_PIN_' + (specialMode === 1 ? 14 : 13) + ';', '  gpio_init(GPIOB, &gpio_cfg);',
+    '  // NE4: PC4; NOE: PC5.', '  gpio_cfg.pins = GPIO_PIN_4 | GPIO_PIN_5;', '  gpio_init(GPIOC, &gpio_cfg);',
     '  // PC1 is not configured: keep it out of AF mode to use it as ordinary GPIO.',
     '  // Configure board-specific LCD RESET/BL GPIO outputs separately.',
     '  // Configure the FSMC/8080 peripheral clock and timing separately.'
