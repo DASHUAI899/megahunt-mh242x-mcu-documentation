@@ -182,7 +182,7 @@
       <name>ILINK</name>
       <archiveVersion>0</archiveVersion>
       <data>
-        <version>23</version>
+        <version>16</version>
         <wantNonLocal>1</wantNonLocal>
         <debug>1</debug>
         <option>
@@ -196,10 +196,6 @@
         <option>
           <name>IlinkIcfFile</name>
           <state>$PROJ_DIR$\..\..\Libraries\Device\MH242x\Source\startup\iar\mh242x_flash.icf</state>
-        </option>
-        <option>
-          <name>IlinkUseDefaultConfig</name>
-          <state>0</state>
         </option>
         <option>
           <name>IlinkMapFile</name>

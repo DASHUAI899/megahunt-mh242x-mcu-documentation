@@ -97,6 +97,9 @@ static void bsp_clock_init(void)
     rcc_pclk1_prescaler_set(RCC_PCLK_DIV2);
     rcc_pclk2_prescaler_set(RCC_PCLK_DIV1);
     rcc_sysclk_source_set(RCC_SYSCLK_SRC_PLL);
+    while (rcc_sysclk_source_get() != RCC_SYSCLK_SRC_PLL) {
+    }
+    SystemCoreClockUpdate();
 
     rcc_lsi_enable();
     rcc_flag_wait(RCC_FLAG_LSIRDY, true);
