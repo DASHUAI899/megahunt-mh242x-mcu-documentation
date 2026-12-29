@@ -59,7 +59,7 @@
 #define CAN_MCR_TTCM_MASK   MH_BIT(7U)
 
 #define CAN_MSR_INAK_MASK   MH_BIT(0U)
-#define CAN_MSR_RX_MASK     MH_BIT(11U)
+#define CAN_MSR_RXM_MASK    MH_BIT(9U)
 
 #define CAN_TSR_RQCP0_MASK  MH_BIT(0U)
 #define CAN_TSR_TXOK0_MASK  MH_BIT(1U)
@@ -326,46 +326,38 @@ static uint8_t can_encode_fd_dlc(uint8_t len)
     return 8U;
 }
 
-static void can_wait_bus_idle(const can_reg_t *can)
+static void can_wait_rxm_or_timeout(const can_reg_t *can)
 {
     uint32_t btr;
     uint32_t brp;
     uint32_t ts1;
     uint32_t ts2;
     uint32_t bit_pclk1;
-    uint32_t idle_polls;
     uint32_t max_polls;
-    uint32_t high_cnt  = 0UL;
-    uint32_t total_cnt = 0UL;
+    uint32_t cnt = 0UL;
 
-    /* Skip idle wait in loopback / silent-loopback test modes */
+    /* Skip wait in loopback / silent-loopback test modes */
     btr = can->btr;
     if ((btr & CAN_BTR_MODE_MASK) != 0UL) {
         return;
     }
 
-    brp        = (btr & CAN_BTR_BRP_MASK) + 1UL;
-    ts1        = MH_FIELD_GET(CAN_BTR_TS1_MASK, CAN_BTR_TS1_POS, btr) + 1UL;
-    ts2        = MH_FIELD_GET(CAN_BTR_TS2_MASK, CAN_BTR_TS2_POS, btr) + 1UL;
-    bit_pclk1  = brp * (1UL + ts1 + ts2);
+    brp       = (btr & CAN_BTR_BRP_MASK) + 1UL;
+    ts1       = MH_FIELD_GET(CAN_BTR_TS1_MASK, CAN_BTR_TS1_POS, btr) + 1UL;
+    ts2       = MH_FIELD_GET(CAN_BTR_TS2_MASK, CAN_BTR_TS2_POS, btr) + 1UL;
+    bit_pclk1 = brp * (1UL + ts1 + ts2);
 
-    /* Calibrated on MH242x: 1 MSR poll ~= 10 PCLK1 cycles; 1.5 * bit_pclk1 ~= 15 bit (>= 12 bit) */
-    idle_polls = (3UL * bit_pclk1) / 2UL;
-    if (idle_polls == 0UL) {
-        idle_polls = 1UL;
+    /* Calibrated on MH242x: 1.5 * bit_pclk1 ~= 27 us @ 500kbps (> 11 bit = 22 us EOF+IFS) */
+    max_polls = (3UL * bit_pclk1) / 2UL;
+    if (max_polls == 0UL) {
+        max_polls = 1UL;
     }
-    max_polls  = 25UL * bit_pclk1;
 
-    while (total_cnt < max_polls) {
-        total_cnt++;
-        if ((can->msr & CAN_MSR_RX_MASK) == 0UL) {
-            high_cnt = 0UL;
-        } else {
-            high_cnt++;
-            if (high_cnt >= idle_polls) {
-                break;
-            }
+    while (cnt < max_polls) {
+        if ((can->msr & CAN_MSR_RXM_MASK) != 0UL) {
+            break;
         }
+        cnt++;
     }
 }
 
@@ -420,7 +412,7 @@ uint8_t can_transmit(can_reg_t *can, const can_tx_msg_t *msg)
                                 ((uint32_t)msg->data[6] << 16U) | ((uint32_t)msg->data[7] << 24U);
     }
 
-    can_wait_bus_idle(can);
+    can_wait_rxm_or_timeout(can);
     can->tx_mb[mbox].tir |= CAN_TIR_TXRQ_MASK;
     return mbox;
 }
