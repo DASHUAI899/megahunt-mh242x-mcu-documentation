@@ -59,6 +59,8 @@
 #define CAN_MCR_TTCM_MASK   MH_BIT(7U)
 
 #define CAN_MSR_INAK_MASK   MH_BIT(0U)
+#define CAN_MSR_SLAK_MASK   MH_BIT(1U)
+#define CAN_MSR_TXM_MASK    MH_BIT(8U)
 #define CAN_MSR_RXM_MASK    MH_BIT(9U)
 
 #define CAN_TSR_RQCP0_MASK  MH_BIT(0U)
@@ -326,40 +328,11 @@ static uint8_t can_encode_fd_dlc(uint8_t len)
     return 8U;
 }
 
-static void can_wait_rxm_or_timeout(const can_reg_t *can)
-{
-    uint32_t btr;
-    uint32_t brp;
-    uint32_t ts1;
-    uint32_t ts2;
-    uint32_t bit_pclk1;
-    uint32_t max_polls;
-    uint32_t cnt = 0UL;
-
-    /* Skip wait in loopback / silent-loopback test modes */
-    btr = can->btr;
-    if ((btr & CAN_BTR_MODE_MASK) != 0UL) {
-        return;
-    }
-
-    brp       = (btr & CAN_BTR_BRP_MASK) + 1UL;
-    ts1       = MH_FIELD_GET(CAN_BTR_TS1_MASK, CAN_BTR_TS1_POS, btr) + 1UL;
-    ts2       = MH_FIELD_GET(CAN_BTR_TS2_MASK, CAN_BTR_TS2_POS, btr) + 1UL;
-    bit_pclk1 = brp * (1UL + ts1 + ts2);
-
-    /* Calibrated on MH242x: 1.5 * bit_pclk1 ~= 27 us @ 500kbps (> 11 bit = 22 us EOF+IFS) */
-    max_polls = (3UL * bit_pclk1) / 2UL;
-    if (max_polls == 0UL) {
-        max_polls = 1UL;
-    }
-
-    while (cnt < max_polls) {
-        if ((can->msr & CAN_MSR_RXM_MASK) != 0UL) {
-            break;
-        }
-        cnt++;
-    }
-}
+/* Dummy STD ID (DLC=0) sent before real frame when TXM==0 && RXM==0 (requires MCR.TXFP=1).
+ * Both CAN_TX_DUMMY_ID and (CAN_TX_DUMMY_ID & 0x3FF) MUST be confirmed unused on the bus. */
+#ifndef CAN_TX_DUMMY_ID
+#define CAN_TX_DUMMY_ID     (0x7FFUL)
+#endif
 
 uint8_t can_transmit(can_reg_t *can, const can_tx_msg_t *msg)
 {
@@ -412,8 +385,41 @@ uint8_t can_transmit(can_reg_t *can, const can_tx_msg_t *msg)
                                 ((uint32_t)msg->data[6] << 16U) | ((uint32_t)msg->data[7] << 24U);
     }
 
-    can_wait_rxm_or_timeout(can);
-    can->tx_mb[mbox].tir |= CAN_TIR_TXRQ_MASK;
+    /* Check TXM/RXM right before setting TXRQ (skip in loopback modes).
+     * - TXM==1 or RXM==1: submit real frame directly.
+     * - TXM==0 && RXM==0: prepend shortest dummy frame (DLC=0) into another empty mailbox
+     *   back-to-back before real frame (requires MCR.TXFP=1). */
+    if ((can->btr & CAN_BTR_MODE_MASK) == 0UL) {
+        uint32_t primask = __get_PRIMASK();
+        __disable_irq();
+
+        if ((can->msr & (CAN_MSR_TXM_MASK | CAN_MSR_RXM_MASK)) != 0UL) {
+            can->tx_mb[mbox].tir |= CAN_TIR_TXRQ_MASK;
+        } else {
+            uint8_t dummy_mb = CAN_TX_NO_MAILBOX;
+
+            if ((mbox != 0U) && ((can->tsr & CAN_TSR_TME0_MASK) != 0UL)) {
+                dummy_mb = 0U;
+            } else if ((mbox != 1U) && ((can->tsr & CAN_TSR_TME1_MASK) != 0UL)) {
+                dummy_mb = 1U;
+            } else if ((mbox != 2U) && ((can->tsr & CAN_TSR_TME2_MASK) != 0UL)) {
+                dummy_mb = 2U;
+            }
+
+            if (dummy_mb != CAN_TX_NO_MAILBOX) {
+                can->tx_mb[dummy_mb].tir  = MH_FIELD_PREP(CAN_IR_STID_MASK, CAN_IR_STID_POS, CAN_TX_DUMMY_ID);
+                can->tx_mb[dummy_mb].tdtr = 0UL;
+                can->tx_mb[dummy_mb].tir |= CAN_TIR_TXRQ_MASK;
+            }
+            can->tx_mb[mbox].tir |= CAN_TIR_TXRQ_MASK;
+        }
+
+        if (primask == 0UL) {
+            __enable_irq();
+        }
+    } else {
+        can->tx_mb[mbox].tir |= CAN_TIR_TXRQ_MASK;
+    }
     return mbox;
 }
 
@@ -545,7 +551,6 @@ void can_it_disable(can_reg_t *can, can_it_mask_t it)
     MH_REG_CLR(can->ier, it);
 }
 
-#define CAN_MSR_SLAK_MASK    MH_BIT(1U)
 #define CAN_TSR_ABRQ0_MASK   MH_BIT(7U)
 #define CAN_TSR_MAILBOX_STEP (8U)
 #define CAN_ESR_EWGF_MASK    MH_BIT(0U)
